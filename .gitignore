@@ -1,0 +1,36 @@
+# Secrets and per-user browser sessions
+.env
+.env.*
+!.env.example
+perfil_navegador/
+memory.sqlite3*
+
+# Per-user generated skills and registry
+skills/*.py
+!skills/__init__.py
+skills/skills_registry.json
+
+# Python environment and generated files
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Runtime data
+logs/*
+!logs/.gitkeep
+tmp/*
+!tmp/.gitkeep
+workspace/*
+!workspace/.gitkeep
+
+# Downloaded speech model (recreate with setup_offline_voice.py)
+models/vosk-model-*/
+
+# Local editor/OS state
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

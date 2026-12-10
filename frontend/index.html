@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>J.A.R.V.I.S. // Sistema Central de Asistencia</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="hud-bg-grid" aria-hidden="true"></div>
+  <div class="hud-scanline" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top HUD Telemetry Header -->
+    <header class="hud-header">
+      <div class="brand-block">
+        <div class="brand-badge">MK-VII</div>
+        <div>
+          <h1 class="brand-title">J.A.R.V.I.S.</h1>
+          <p class="brand-sub">Just A Rather Very Intelligent System · Windows Command Core</p>
+        </div>
+      </div>
+
+      <div class="telemetry-strip" id="telemetry-strip">
+        <div class="tele-item">
+          <span class="tele-label">CPU</span>
+          <span class="tele-val" id="tele-cpu">--%</span>
+        </div>
+        <div class="tele-item">
+          <span class="tele-label">RAM</span>
+          <span class="tele-val" id="tele-ram">--%</span>
+        </div>
+        <div class="tele-item">
+          <span class="tele-label">DISCO C:</span>
+          <span class="tele-val" id="tele-disk-c">-- GB</span>
+        </div>
+        <div class="tele-item">
+          <span class="tele-label">DISCO E:</span>
+          <span class="tele-val accent-e" id="tele-disk-e">-- GB</span>
+        </div>
+        <div class="tele-item">
+          <span class="tele-label">HORA</span>
+          <span class="tele-val" id="tele-clock">--:--:--</span>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="conn-pill" id="conn-pill">
+          <span class="conn-dot"></span>
+          <span id="conn-text">CONECTANDO</span>
+        </div>
+
+        <select id="model-select" class="hud-select" title="Modelo Groq">
+          <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile</option>
+        </select>
+
+        <select id="voice-select" class="hud-select" title="Voz en español"></select>
+
+        <button id="mute-btn" class="hud-btn" type="button" title="Silenciar o activar voz de JARVIS">
+          <span id="mute-icon">🔊</span>
+          <span id="mute-label">VOZ ACTIVA</span>
+        </button>
+
+        <button id="apikey-btn" class="hud-btn" type="button" title="Configurar GROQ_API_KEY">
+          ⚙ API KEY
+        </button>
+
+        <button id="reset-btn" class="hud-btn danger-subtle" type="button" title="Reiniciar memoria de conversación">
+          ↺ NUEVO CHAT
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Two-Column HUD Workspace -->
+    <main class="hud-main">
+      <!-- Left/Center: Core + Conversation + Controls -->
+      <section class="core-panel hud-panel">
+        <div class="panel-corner tl"></div>
+        <div class="panel-corner tr"></div>
+        <div class="panel-corner bl"></div>
+        <div class="panel-corner br"></div>
+
+        <!-- Central Holographic Arc Core -->
+        <div class="core-stage">
+          <div class="core-wrapper state-idle" id="jarvis-core">
+            <svg class="core-svg" viewBox="0 0 320 320" aria-hidden="true">
+              <defs>
+                <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="var(--core-color)" stop-opacity="0.95" />
+                  <stop offset="45%" stop-color="var(--core-color)" stop-opacity="0.32" />
+                  <stop offset="100%" stop-color="var(--core-color)" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+
+              <!-- Ambient halo -->
+              <circle cx="160" cy="160" r="142" fill="url(#coreGlow)" class="core-halo" />
+
+              <!-- Outer segmented ring -->
+              <circle cx="160" cy="160" r="136" class="ring ring-outer" />
+              <circle cx="160" cy="160" r="122" class="ring ring-ticks" />
+              <circle cx="160" cy="160" r="102" class="ring ring-mid" />
+              <circle cx="160" cy="160" r="82" class="ring ring-inner" />
+
+              <!-- Reactor wedges -->
+              <g class="reactor-blades" transform="translate(160,160)">
+                <path d="M-8,-72 L8,-72 L5,-48 L-5,-48 Z" />
+                <path d="M-8,-72 L8,-72 L5,-48 L-5,-48 Z" transform="rotate(45)" />
+                <path d="M-8,-72 L8,-72 L5,-48 L-5,-48 Z" transform="rotate(90)" />
+                <path d="M-8,-72 L8,-72 L5,-48 L-5,-48 Z" transform="rotate(135)" />
+                <path d="M-8,-72 L8,-72 L5,-48 L-5,-48 Z" transform="rotate(180)" />
+                <path d="M-8,-72 L8,-72 L5,-48 L-5,-48 Z" transform="rotate(225)" />
+                <path d="M-8,-72 L8,-72 L5,-48 L-5,-48 Z" transform="rotate(270)" />
+                <path d="M-8,-72 L8,-72 L5,-48 L-5,-48 Z" transform="rotate(315)" />
+              </g>
+
+              <!-- Center orb -->
+              <circle cx="160" cy="160" r="34" class="core-orb-ring" />
+              <circle cx="160" cy="160" r="22" class="core-orb" />
+            </svg>
+
+            <!-- Audio wave bars around core -->
+            <div class="wave-visualizer" id="wave-visualizer" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span>
+            </div>
+          </div>
+
+          <div class="core-status-readout">
+            <div class="state-badge" id="state-badge">EN ESPERA</div>
+            <div class="state-detail" id="state-detail">Sistema listo · Presiona Espacio o el micrófono</div>
+          </div>
+        </div>
+
+        <!-- Chat Transcript -->
+        <div class="chat-feed" id="chat-feed" aria-live="polite">
+          <div class="msg msg-jarvis">
+            <div class="msg-meta">J.A.R.V.I.S. · SISTEMA INICIALIZADO</div>
+            <div class="msg-body">
+              Buenos días, señor. Todos los subsistemas están en línea. Puedo escuchar sus instrucciones por voz en español, ejecutar comandos en PowerShell o Python en el disco E:, abrir aplicaciones y consultar información en tiempo real en internet.
+            </div>
+          </div>
+        </div>
+
+        <!-- Interim Speech Preview -->
+        <div class="interim-bar hidden" id="interim-bar">
+          <span class="pulse-dot"></span>
+          <span id="interim-text">Escuchando...</span>
+        </div>
+
+        <!-- Quick Prompts -->
+        <div class="quick-chips">
+          <button type="button" class="chip" data-prompt="Dame un diagnóstico completo del sistema: CPU, RAM y espacio en discos C y E.">Estado del sistema</button>
+          <button type="button" class="chip" data-prompt="Busca las noticias tecnológicas más relevantes de hoy.">Noticias de hoy</button>
+          <button type="button" class="chip" data-prompt="Lista los archivos dentro de E:\Jarvis\workspace.">Ver workspace E:</button>
+          <button type="button" class="chip" data-prompt="Abre la calculadora de Windows.">Abrir Calculadora</button>
+        </div>
+
+        <!-- Input & Mic Bar -->
+        <div class="command-dock">
+          <button id="mic-btn" class="mic-button" type="button" title="Hablar con JARVIS (Barra espaciadora)">
+            <span class="mic-ring"></span>
+            <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" y1="19" x2="12" y2="22"/>
+            </svg>
+            <span class="mic-hint">ESPACIO</span>
+          </button>
+
+          <form id="chat-form" class="text-form">
+            <input
+              id="text-input"
+              class="hud-input"
+              type="text"
+              autocomplete="off"
+              placeholder="Escribe una orden para JARVIS o presiona Espacio para hablar..."
+            />
+            <button id="stop-speech-btn" class="hud-btn hidden" type="button" title="Detener voz actual">
+              ⏹ CALLAR
+            </button>
+            <button id="send-btn" class="send-button" type="submit">
+              ENVIAR ▸
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Right Panel: Real-Time Execution Console -->
+      <aside class="console-panel hud-panel">
+        <div class="panel-corner tl"></div>
+        <div class="panel-corner tr"></div>
+        <div class="panel-corner bl"></div>
+        <div class="panel-corner br"></div>
+
+        <div class="console-header">
+          <div>
+            <h2>CONSOLA DE EJECUCIÓN EN TIEMPO REAL</h2>
+            <p class="console-sub">PowerShell · Python · Web · Sistema (Prioridad E:\)</p>
+          </div>
+          <button id="clear-console-btn" class="hud-btn small" type="button">LIMPIAR</button>
+        </div>
+
+        <div class="console-body" id="console-body">
+          <div class="log-entry log-info">
+            <span class="log-time">[INIT]</span>
+            <span class="log-text">Esperando conexión WebSocket con el núcleo FastAPI...</span>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- API Key Modal -->
+  <div class="modal-backdrop hidden" id="apikey-modal" role="dialog" aria-modal="true">
+    <div class="modal-card hud-panel">
+      <h3>Configurar GROQ_API_KEY</h3>
+      <p class="modal-desc">
+        JARVIS lee automáticamente la variable de entorno <code>GROQ_API_KEY</code>.
+        Si aún no la defines en Windows, puedes pegarla aquí para guardarla en <code>E:\Jarvis\.env</code>.
+      </p>
+      <input
+        id="apikey-input"
+        class="hud-input"
+        type="password"
+        placeholder="gsk_..."
+        autocomplete="off"
+      />
+      <div class="modal-actions">
+        <button id="apikey-cancel" class="hud-btn" type="button">Cancelar</button>
+        <button id="apikey-save" class="send-button" type="button">Guardar Clave</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
